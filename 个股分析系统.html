@@ -1,0 +1,1197 @@
+<div style="background: #1a1a1a; color: white; padding: 10px; text-align: center; font-size: 14px; position: sticky; top: 0; z-index: 9999;">
+    🚀 <strong>UX 设计师自述：</strong> 本项目是我通过 AI 协同开发的个股分析原型，旨在展示 AI 辅助 B 端金融设计的交付能力。 - Chloe.Y
+</div>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能股票预测分析系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary-color: #E74A55;
+            --primary-light: #F9E8E9;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #EEEEEE;
+            --background: #FFFFFF;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #F44336;
+            --info: #2196F3;
+        }
+        
+        body {
+            background-color: #F8F9FA;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 首页样式 - Google风格 */
+        .home-page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: var(--primary-color);
+            text-align: center;
+        }
+        
+        .logo-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-top: -30px;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        
+        .search-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 1.1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .search-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(231, 74, 85, 0.1);
+        }
+        
+        .search-btn {
+            display: block;
+            margin: 20px auto 0;
+            padding: 12px 36px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background-color: #d43c47;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 74, 85, 0.2);
+        }
+        
+        .search-btn:active {
+            transform: translateY(0);
+        }
+        
+        .example-codes {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        
+        .example-codes span {
+            display: inline-block;
+            margin: 0 8px;
+            padding: 4px 12px;
+            background-color: #f0f0f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .example-codes span:hover {
+            background-color: #e0e0e0;
+        }
+        
+        /* 结果页样式 */
+        .result-page {
+            display: none;
+            padding: 30px 0;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary-color);
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: background-color 0.2s;
+        }
+        
+        .back-btn:hover {
+            background-color: var(--primary-light);
+        }
+        
+        /* 搜索结果编辑容器 - 新增代码 */
+        .search-edit-container {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .search-edit-box {
+            flex: 1;
+            padding: 12px 20px;
+            font-size: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 25px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: var(--background);
+        }
+        
+        .search-edit-box:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 2px 8px rgba(231, 74, 85, 0.1);
+        }
+        
+        .reanalyze-btn {
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .reanalyze-btn:hover {
+            background-color: #d43c47;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 74, 85, 0.2);
+        }
+        
+        .reanalyze-btn:active {
+            transform: translateY(0);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .stock-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .stock-code {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stock-name {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+        }
+        
+        .current-price {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        
+        .price-change {
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+        
+        .change-up {
+            color: var(--danger);
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+        
+        .change-down {
+            color: var(--success);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        /* 预测概要卡片 */
+        .prediction-summary {
+            background-color: var(--background);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .prediction-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .prediction-card {
+            padding: 16px;
+            border-radius: 12px;
+            background-color: #f9f9f9;
+        }
+        
+        .card-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        .card-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .direction-up {
+            color: var(--danger);
+        }
+        
+        .direction-down {
+            color: var(--success);
+        }
+        
+        .direction-neutral {
+            color: var(--text-secondary);
+        }
+        
+        .confidence-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+        
+        .risk-high { background-color: var(--danger); }
+        .risk-medium { background-color: var(--warning); }
+        .risk-low { background-color: var(--success); }
+        
+        /* 影响因子部分 */
+        .factors-section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        .factors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .factor-card {
+            background-color: var(--background);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .factor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+        }
+        
+        .factor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .factor-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .factor-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .factor-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-positive {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--danger);
+        }
+        
+        .status-negative {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+        }
+        
+        .status-neutral {
+            background-color: rgba(158, 158, 158, 0.1);
+            color: var(--text-secondary);
+        }
+        
+        .factor-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+        
+        /* 可视化图表 */
+        .chart-container {
+            background-color: var(--background);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+        
+        /* 文字结果 */
+        .text-result {
+            background-color: var(--background);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-line {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .result-line:before {
+            content: "•";
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 3rem;
+            }
+            
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .search-edit-container {
+                flex-direction: column;
+                max-width: 300px;
+            }
+            
+            .reanalyze-btn {
+                width: 100%;
+            }
+            
+            .prediction-grid, .factors-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-wrapper {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 首页 - 搜索页面 -->
+    <div class="home-page" id="homePage">
+        <div class="container">
+            <div class="logo">StockPredict</div>
+            <div class="logo-subtitle">智能股票预测分析系统 - 基于技术指标与市场数据</div>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" id="stockCodeInput" 
+                       placeholder="输入A股股票代码 (例如: 600036)" 
+                       autocomplete="off" autofocus>
+                <button class="search-btn" id="searchBtn">分析预测</button>
+            </div>
+            
+            <div class="example-codes">
+                示例代码: 
+                <span onclick="fillExample('600036')">600036 (招商银行)</span>
+                <span onclick="fillExample('000858')">000858 (五粮液)</span>
+                <span onclick="fillExample('300750')">300750 (宁德时代)</span>
+                <span onclick="fillExample('601318')">601318 (中国平安)</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 结果页面 -->
+    <div class="result-page" id="resultPage">
+        <div class="container">
+            <button class="back-btn" id="backBtn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 4L6 8L10 12" stroke="#E74A55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                返回搜索
+            </button>
+            
+            <!-- 搜索结果编辑容器 - 新增代码 -->
+            <div class="search-edit-container">
+                <input type="text" class="search-edit-box" id="searchEditInput" 
+                       placeholder="输入新的股票代码" 
+                       autocomplete="off">
+                <button class="reanalyze-btn" id="reanalyzeBtn">重新分析</button>
+            </div>
+            
+            <!-- 股票基本信息 -->
+            <div class="result-header">
+                <div class="stock-info">
+                    <div class="stock-code" id="stockCode">600036.SH</div>
+                    <div class="stock-name" id="stockName">招商银行</div>
+                </div>
+                <div>
+                    <div class="current-price" id="currentPrice">35.62</div>
+                    <div class="price-change change-up" id="priceChange">+1.25%</div>
+                </div>
+            </div>
+            
+            <!-- 预测概要 -->
+            <div class="prediction-summary">
+                <h2 class="prediction-title">📈 下一个交易日预测</h2>
+                <div class="prediction-grid">
+                    <div class="prediction-card">
+                        <div class="card-label">预测方向</div>
+                        <div class="card-value direction-up" id="predDirection">上涨</div>
+                        <div class="card-label" id="predDirectionDesc">多个技术指标显示看涨信号</div>
+                    </div>
+                    <div class="prediction-card">
+                        <div class="card-label">置信度</div>
+                        <div class="card-value" id="predConfidence">78%</div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill risk-medium" style="width: 78%"></div>
+                        </div>
+                    </div>
+                    <div class="prediction-card">
+                        <div class="card-label">目标价格</div>
+                        <div class="card-value" id="targetPrice">36.45</div>
+                        <div class="card-label">支撑位: <span id="supportPrice">34.85</span> | 阻力位: <span id="resistancePrice">37.20</span></div>
+                    </div>
+                    <div class="prediction-card">
+                        <div class="card-label">风险等级</div>
+                        <div class="card-value" id="riskLevel">中等</div>
+                        <div class="card-label" id="riskDesc">适合稳健型投资者</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 影响因子 -->
+            <div class="factors-section">
+                <h2 class="section-title">📊 技术指标影响因子</h2>
+                <div class="factors-grid" id="factorsGrid">
+                    <!-- 动态生成影响因子 -->
+                </div>
+            </div>
+            
+            <!-- 可视化图表 -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">价格走势与技术指标</h3>
+                    <div>
+                        <select id="chartType" class="search-box" style="padding: 8px 16px; font-size: 0.9rem; width: auto;">
+                            <option value="price">价格走势</option>
+                            <option value="indicators">技术指标</option>
+                            <option value="signals">信号强度</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="analysisChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- 文字结果 -->
+            <div class="text-result">
+                <h2 class="section-title">📄 详细分析报告</h2>
+                <div id="textResult">
+                    <!-- 动态生成文字结果 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 示例代码填充
+        function fillExample(code) {
+            document.getElementById('stockCodeInput').value = code;
+        }
+        
+        // 模拟股票数据映射
+        const stockData = {
+            '600036': { name: '招商银行', price: 35.62, change: 1.25 },
+            '000858': { name: '五粮液', price: 148.35, change: -0.85 },
+            '300750': { name: '宁德时代', price: 210.50, change: 2.34 },
+            '601318': { name: '中国平安', price: 45.20, change: 0.62 },
+            '000001': { name: '平安银行', price: 10.85, change: 0.93 },
+            '000002': { name: '万科A', price: 9.76, change: -1.21 },
+            '600519': { name: '贵州茅台', price: 1680.00, change: 0.45 },
+            '600887': { name: '伊利股份', price: 28.90, change: 0.87 },
+            '601888': { name: '中国中免', price: 85.60, change: -1.20 },
+            '002415': { name: '海康威视', price: 32.45, change: 0.75 },
+            '300059': { name: '东方财富', price: 15.20, change: 2.10 }
+        };
+        
+        // 模拟技术指标数据
+        const mockIndicators = [
+            { name: "MA5/MA10/MA20", value: "35.20/34.85/34.20", status: "positive", desc: "短期均线呈多头排列，看涨信号" },
+            { name: "MACD", value: "0.85", status: "positive", desc: "DIF在DEA之上，MACD柱状线为正值" },
+            { name: "RSI(14)", value: "68.5", status: "neutral", desc: "接近超买区间，需注意短期回调风险" },
+            { name: "布林带位置", value: "中上轨", status: "positive", desc: "价格运行于布林带中轨与上轨之间" },
+            { name: "成交量比率", value: "1.45", status: "positive", desc: "成交量较5日均量放大45%，资金关注度高" },
+            { name: "波动率", value: "24.3%", status: "medium", desc: "年化波动率处于中等水平" },
+            { name: "价格动量", value: "+3.2%", status: "positive", desc: "近10个交易日上涨3.2%，动能积极" },
+            { name: "支撑/阻力", value: "34.85/37.20", status: "neutral", desc: "接近阻力位，突破后有望打开上涨空间" }
+        ];
+        
+        // 模拟交易信号
+        const mockSignals = [
+            "MA5上穿MA10形成金叉",
+            "MACD零轴上方二次金叉",
+            "成交量温和放大",
+            "价格突破20日均线",
+            "RSI处于强势区间"
+        ];
+        
+        // 页面元素
+        const homePage = document.getElementById('homePage');
+        const resultPage = document.getElementById('resultPage');
+        const stockCodeInput = document.getElementById('stockCodeInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const backBtn = document.getElementById('backBtn');
+        const chartTypeSelect = document.getElementById('chartType');
+        const searchEditInput = document.getElementById('searchEditInput'); // 新增
+        const reanalyzeBtn = document.getElementById('reanalyzeBtn'); // 新增
+        let analysisChart = null;
+        
+        // 搜索功能
+        searchBtn.addEventListener('click', performAnalysis);
+        stockCodeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performAnalysis();
+            }
+        });
+        
+        // 返回功能
+        backBtn.addEventListener('click', function() {
+            resultPage.style.display = 'none';
+            homePage.style.display = 'flex';
+            stockCodeInput.value = '';
+            stockCodeInput.focus();
+        });
+        
+        // 重新分析功能 - 新增
+        reanalyzeBtn.addEventListener('click', performReanalysis);
+        searchEditInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performReanalysis();
+            }
+        });
+        
+        // 图表类型切换
+        chartTypeSelect.addEventListener('change', function() {
+            updateChart(this.value);
+        });
+        
+        // 执行分析
+        function performAnalysis() {
+            const code = stockCodeInput.value.trim();
+            
+            if (!code || code.length !== 6 || !/^\d+$/.test(code)) {
+                alert('请输入6位数字股票代码！');
+                return;
+            }
+            
+            // 模拟数据获取
+            const stockInfo = stockData[code] || generateMockStockData(code);
+            
+            // 更新搜索框占位符 - 新增
+            searchEditInput.placeholder = `当前分析: ${code}`;
+            
+            // 更新页面数据
+            updateStockInfo(code, stockInfo);
+            
+            // 生成影响因子
+            generateFactors();
+            
+            // 生成文字结果
+            generateTextResult(code, stockInfo);
+            
+            // 生成图表
+            initializeChart();
+            
+            // 切换到结果页
+            homePage.style.display = 'none';
+            resultPage.style.display = 'block';
+        }
+        
+        // 重新分析函数 - 新增
+        function performReanalysis() {
+            const newCode = searchEditInput.value.trim();
+            
+            if (!newCode || newCode.length !== 6 || !/^\d+$/.test(newCode)) {
+                alert('请输入6位数字股票代码！');
+                return;
+            }
+            
+            // 清空输入框
+            searchEditInput.value = '';
+            
+            // 执行分析
+            const stockInfo = stockData[newCode] || generateMockStockData(newCode);
+            
+            // 更新搜索框占位符
+            searchEditInput.placeholder = `当前分析: ${newCode}`;
+            
+            // 更新页面数据
+            updateStockInfo(newCode, stockInfo);
+            
+            // 生成影响因子
+            generateFactors();
+            
+            // 生成文字结果
+            generateTextResult(newCode, stockInfo);
+            
+            // 重新生成图表
+            updateChart(chartTypeSelect.value);
+            
+            // 显示成功消息
+            showMessage(`已重新分析股票 ${newCode}`);
+        }
+        
+        // 更新股票信息
+        function updateStockInfo(code, stockInfo) {
+            const isSH = code.startsWith('6');
+            const fullCode = `${code}.${isSH ? 'SH' : 'SZ'}`;
+            
+            document.getElementById('stockCode').textContent = fullCode;
+            document.getElementById('stockName').textContent = stockInfo.name || '未知股票';
+            document.getElementById('currentPrice').textContent = stockInfo.price.toFixed(2);
+            
+            const changeElem = document.getElementById('priceChange');
+            const change = stockInfo.change;
+            const changeText = change >= 0 ? `+${change.toFixed(2)}%` : `${change.toFixed(2)}%`;
+            
+            changeElem.textContent = changeText;
+            changeElem.className = change >= 0 ? 'price-change change-up' : 'price-change change-down';
+            
+            // 根据模拟数据生成预测结果
+            const isPositive = change >= 0;
+            const direction = isPositive ? '上涨' : '下跌';
+            const directionClass = isPositive ? 'direction-up' : 'direction-down';
+            const confidence = Math.min(30 + Math.abs(change) * 20 + Math.random() * 20, 95).toFixed(0);
+            
+            document.getElementById('predDirection').textContent = direction;
+            document.getElementById('predDirection').className = `card-value ${directionClass}`;
+            document.getElementById('predDirectionDesc').textContent = isPositive 
+                ? '多个技术指标显示看涨信号' 
+                : '技术指标显示短期调整压力';
+            
+            document.getElementById('predConfidence').textContent = `${confidence}%`;
+            document.querySelector('.confidence-fill').style.width = `${confidence}%`;
+            
+            const targetPrice = stockInfo.price * (1 + (isPositive ? 0.023 : -0.018));
+            const supportPrice = stockInfo.price * (1 - 0.022);
+            const resistancePrice = stockInfo.price * (1 + 0.025);
+            
+            document.getElementById('targetPrice').textContent = targetPrice.toFixed(2);
+            document.getElementById('supportPrice').textContent = supportPrice.toFixed(2);
+            document.getElementById('resistancePrice').textContent = resistancePrice.toFixed(2);
+            
+            // 风险等级
+            const riskLevel = Math.abs(change) > 2 ? '高风险' : (Math.abs(change) > 1 ? '中等' : '低风险');
+            const riskDesc = Math.abs(change) > 2 ? '波动较大，适合激进型投资者' 
+                : (Math.abs(change) > 1 ? '适合稳健型投资者' : '波动较小，适合保守型投资者');
+            
+            document.getElementById('riskLevel').textContent = riskLevel;
+            document.getElementById('riskDesc').textContent = riskDesc;
+            
+            // 更新风险颜色
+            const riskFill = document.querySelector('.confidence-fill');
+            riskFill.className = 'confidence-fill ';
+            if (Math.abs(change) > 2) {
+                riskFill.classList.add('risk-high');
+            } else if (Math.abs(change) > 1) {
+                riskFill.classList.add('risk-medium');
+            } else {
+                riskFill.classList.add('risk-low');
+            }
+        }
+        
+        // 生成影响因子
+        function generateFactors() {
+            const factorsGrid = document.getElementById('factorsGrid');
+            factorsGrid.innerHTML = '';
+            
+            mockIndicators.forEach(indicator => {
+                const factorCard = document.createElement('div');
+                factorCard.className = 'factor-card';
+                
+                const statusClass = indicator.status === 'positive' ? 'status-positive' 
+                    : (indicator.status === 'negative' ? 'status-negative' : 'status-neutral');
+                const statusText = indicator.status === 'positive' ? '积极' 
+                    : (indicator.status === 'negative' ? '消极' : '中性');
+                
+                factorCard.innerHTML = `
+                    <div class="factor-header">
+                        <div class="factor-name">${indicator.name}</div>
+                        <div class="factor-status ${statusClass}">${statusText}</div>
+                    </div>
+                    <div class="factor-value">${indicator.value}</div>
+                    <div class="factor-desc">${indicator.desc}</div>
+                `;
+                
+                factorsGrid.appendChild(factorCard);
+            });
+        }
+        
+        // 生成文字结果
+        function generateTextResult(code, stockInfo) {
+            const isSH = code.startsWith('6');
+            const fullCode = `${code}.${isSH ? 'SH' : 'SZ'}`;
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}`;
+            
+            const isPositive = stockInfo.change >= 0;
+            const direction = isPositive ? '上涨' : '下跌';
+            const confidence = Math.min(30 + Math.abs(stockInfo.change) * 20 + Math.random() * 20, 95).toFixed(0);
+            const targetPrice = (stockInfo.price * (1 + (isPositive ? 0.023 : -0.018))).toFixed(2);
+            const supportPrice = (stockInfo.price * (1 - 0.022)).toFixed(2);
+            const resistancePrice = (stockInfo.price * (1 + 0.025)).toFixed(2);
+            
+            const textResult = document.getElementById('textResult');
+            textResult.innerHTML = `
+                <div class="result-line"><strong>股票代码:</strong> ${fullCode}</div>
+                <div class="result-line"><strong>分析日期:</strong> ${dateStr}</div>
+                <div class="result-line"><strong>当前价格:</strong> ${stockInfo.price.toFixed(2)}元</div>
+                <div class="result-line"><strong>今日涨跌幅:</strong> ${stockInfo.change >= 0 ? '+' : ''}${stockInfo.change.toFixed(2)}%</div>
+                <div class="result-line"><strong>技术趋势:</strong> 多个技术指标显示${isPositive ? '看涨' : '看跌'}信号，短期趋势${isPositive ? '向上' : '向下'}。</div>
+                <div class="result-line"><strong>移动平均线:</strong> MA5/MA10/MA20呈${isPositive ? '多头' : '空头'}排列，${isPositive ? '支撑' : '压制'}股价${isPositive ? '上行' : '下行'}。</div>
+                <div class="result-line"><strong>MACD指标:</strong> ${isPositive ? 'DIF与DEA均在零轴上方，MACD柱状线为正值，显示买入信号较强' : 'DIF与DEA均在零轴下方，MACD柱状线为负值，显示卖出压力'}。</div>
+                <div class="result-line"><strong>RSI指标:</strong> 当前值为68.5，${isPositive ? '处于强势区间，但接近超买区域，需注意短期回调风险' : '处于弱势区间，有超卖反弹可能'}。</div>
+                <div class="result-line"><strong>成交量:</strong> 较5日均量放大45%，${isPositive ? '量价配合良好，资金参与度较高' : '下跌放量，资金流出明显'}。</div>
+                <div class="result-line"><strong>关键价位:</strong> 近期支撑位${supportPrice}元，阻力位${resistancePrice}元。</div>
+                <div class="result-line"><strong>预测结果:</strong> 预计下一交易日${direction}概率${confidence}%，目标价${targetPrice}元。</div>
+                <div class="result-line"><strong>投资建议:</strong> ${isPositive ? '可考虑逢低布局，设置止损位于支撑位下方' : '建议观望或减仓，等待更明确买入信号'}。</div>
+                <div class="result-line"><strong>风险提示:</strong> 股市有风险，投资需谨慎。本分析基于模拟数据，不构成投资建议。</div>
+            `;
+        }
+        
+        // 生成模拟股票数据
+        function generateMockStockData(code) {
+            const prefixes = ['招商', '平安', '中信', '兴业', '华夏', '民生', '光大', '浦发'];
+            const suffixes = ['银行', '证券', '保险', '信托', '基金', '投资', '资本', '金融'];
+            const firstName = prefixes[Math.floor(Math.random() * prefixes.length)];
+            const lastName = suffixes[Math.floor(Math.random() * suffixes.length)];
+            
+            return {
+                name: `${firstName}${lastName}`,
+                price: 10 + Math.random() * 200,
+                change: (Math.random() * 6 - 3) // -3% 到 +3% 之间的随机涨跌幅
+            };
+        }
+        
+        // 显示消息函数 - 新增
+        function showMessage(message) {
+            // 创建消息元素
+            let messageEl = document.getElementById('tempMessage');
+            if (!messageEl) {
+                messageEl = document.createElement('div');
+                messageEl.id = 'tempMessage';
+                messageEl.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background-color: var(--primary-color);
+                    color: white;
+                    padding: 12px 24px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    z-index: 1000;
+                    animation: slideIn 0.3s ease;
+                `;
+                document.body.appendChild(messageEl);
+                
+                // 添加动画样式
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            messageEl.textContent = message;
+            
+            // 3秒后消失
+            setTimeout(() => {
+                messageEl.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (messageEl.parentNode) {
+                        messageEl.parentNode.removeChild(messageEl);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // 初始化图表
+        function initializeChart() {
+            const ctx = document.getElementById('analysisChart').getContext('2d');
+            
+            // 销毁旧图表
+            if (analysisChart) {
+                analysisChart.destroy();
+            }
+            
+            // 生成模拟价格数据
+            const dates = [];
+            const prices = [];
+            const ma5 = [];
+            const ma10 = [];
+            const ma20 = [];
+            
+            let basePrice = 30 + Math.random() * 20;
+            for (let i = 0; i < 30; i++) {
+                const date = new Date();
+                date.setDate(date.getDate() - (30 - i));
+                dates.push(`${date.getMonth()+1}/${date.getDate()}`);
+                
+                // 随机价格波动
+                basePrice *= (1 + (Math.random() * 0.04 - 0.02));
+                prices.push(basePrice);
+                
+                // 计算移动平均
+                if (i >= 4) ma5.push(prices.slice(i-4, i+1).reduce((a, b) => a + b) / 5);
+                else ma5.push(null);
+                
+                if (i >= 9) ma10.push(prices.slice(i-9, i+1).reduce((a, b) => a + b) / 10);
+                else ma10.push(null);
+                
+                if (i >= 19) ma20.push(prices.slice(i-19, i+1).reduce((a, b) => a + b) / 20);
+                else ma20.push(null);
+            }
+            
+            // 创建图表
+            analysisChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        {
+                            label: '收盘价',
+                            data: prices,
+                            borderColor: '#E74A55',
+                            backgroundColor: 'rgba(231, 74, 85, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'MA5',
+                            data: ma5,
+                            borderColor: '#4CAF50',
+                            borderWidth: 1,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'MA10',
+                            data: ma10,
+                            borderColor: '#2196F3',
+                            borderWidth: 1,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'MA20',
+                            data: ma20,
+                            borderColor: '#FF9800',
+                            borderWidth: 1,
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        y: {
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            beginAtZero: false
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'nearest'
+                    }
+                }
+            });
+        }
+        
+        // 更新图表类型
+        function updateChart(chartType) {
+            if (!analysisChart) return;
+            
+            const ctx = document.getElementById('analysisChart').getContext('2d');
+            
+            // 销毁旧图表
+            analysisChart.destroy();
+            
+            if (chartType === 'price') {
+                initializeChart(); // 重新初始化价格图表
+            } else if (chartType === 'indicators') {
+                // 技术指标图表
+                const dates = [];
+                const rsi = [];
+                const macd = [];
+                const volume = [];
+                
+                for (let i = 0; i < 30; i++) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - (30 - i));
+                    dates.push(`${date.getMonth()+1}/${date.getDate()}`);
+                    
+                    rsi.push(30 + Math.random() * 40);
+                    macd.push((Math.random() * 2 - 1) * 1.5);
+                    volume.push(50000 + Math.random() * 150000);
+                }
+                
+                analysisChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [
+                            {
+                                label: 'RSI',
+                                data: rsi,
+                                borderColor: '#E74A55',
+                                backgroundColor: 'rgba(231, 74, 85, 0.1)',
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.2,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'MACD',
+                                data: macd,
+                                borderColor: '#4CAF50',
+                                borderWidth: 2,
+                                fill: false,
+                                tension: 0.2,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: true,
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: {
+                                    display: true,
+                                    text: 'RSI'
+                                },
+                                min: 0,
+                                max: 100
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: {
+                                    display: true,
+                                    text: 'MACD'
+                                },
+                                grid: {
+                                    drawOnChartArea: false
+                                }
+                            }
+                        }
+                    }
+                });
+            } else if (chartType === 'signals') {
+                // 信号强度图表
+                const signals = ['MA排列', 'MACD', 'RSI', '布林带', '成交量', '价格位置'];
+                const strengths = [0.8, 0.6, 0.4, 0.7, 0.9, 0.5];
+                const colors = ['#E74A55', '#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#009688'];
+                
+                analysisChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: signals,
+                        datasets: [{
+                            label: '信号强度',
+                            data: strengths,
+                            backgroundColor: colors,
+                            borderColor: colors.map(c => c + 'CC'),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                max: 1,
+                                grid: {
+                                    display: true,
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置默认示例
+            stockCodeInput.value = '600036';
+        });
+    </script>
+</body>
+</html>
